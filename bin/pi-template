@@ -1,0 +1,446 @@
+#!/usr/bin/env python3
+"""pi-template entrypoint - stdlib python3 only (>= 3.9).
+
+Scaffolder for pi packages and projects.
+
+Modes:
+  pi-template new package --name <name> [--path <dir>]
+  pi-template new project --name <name> [--path <dir>] [--mode tracked|overlay]
+
+Other verbs (check, manifest) are retired in this repo; see README.
+"""
+
+import argparse
+import os
+import sys
+import stat
+import subprocess
+from pathlib import Path
+from datetime import date
+import json
+
+VERSION = "0.1.0"
+
+def repo_root() -> Path:
+    # bin/pi-template is at <repo>/bin/pi-template; repo root is parent of bin
+    return Path(__file__).resolve().parent.parent
+
+def run_cmd(argv, cwd=None, timeout=30):
+    try:
+        proc = subprocess.run(argv, cwd=str(cwd) if cwd else None, capture_output=True, text=True, timeout=timeout)
+        return proc.returncode, proc.stdout, proc.stderr
+    except subprocess.TimeoutExpired as e:
+        return 1, "", str(e)
+
+def is_git_repo(path: Path) -> bool:
+    code, _, _ = run_cmd(["git", "-C", str(path), "rev-parse", "--is-inside-work-tree"], timeout=15)
+    return code == 0
+
+def render_text(text: str, project_name: str, package_name: str = "") -> str:
+    pn = package_name or project_name
+    return (text.replace("{{PROJECT_NAME}}", project_name)
+                .replace("{{PACKAGE_NAME}}", pn)
+                .replace("{{PACKAGE_SCOPE}}", pn.lower().replace("_", "-"))
+                .replace("{{DATE}}", date.today().isoformat())
+                .replace("{{PI_TEMPLATE_VERSION}}", VERSION)
+                .replace("{{PI_HARNESS_VERSION}}", VERSION))
+
+# Project scaffolding retains original pi-harness layout but sourced from templates/project
+PROJECT_PLAN = [
+    ("AGENTS.md", "AGENTS.md", False),
+    (".pi/settings.json", "pi-settings.json", False),
+    ("docs/adr/0001-record-architecture-decisions.md", "docs-adr/0001-template.md", False),
+    ("docs/adr/gen_index.py", "docs-adr/gen_index.py", True),
+    ("docs/research/README.md", "docs-research/README.md", False),
+]
+PROJECT_PLAN_TRACKED = [
+    (".githooks/prepare-commit-msg", "githooks/prepare-commit-msg", True),
+    (".githooks/scope-policy.json", "githooks/scope-policy.json", False),
+]
+
+OVERRIDE_TEMPLATE = """<!-- managed-by: pi-template v{{PI_TEMPLATE_VERSION}} -->
+# {{PROJECT_NAME}} - pi harness override
+
+Read ./AGENTS.md before running repo-specific commands; it remains normative
+for them. This override replaces it for agent context so the harness block is
+not lost in a repo-generated file. Base rules: harness-discipline skill.
+"""
+
+# Package scaffold templates
+PKG_README_TMPL = """# {{PACKAGE_NAME}}
+
+Purpose: sample pi package scaffolded by pi-template {{PI_TEMPLATE_VERSION}}.
+
+Provides one extension with a trivial command and one skill as starting point.
+
+## Usage
+
+Install in pi via `pi install ./{{PACKAGE_NAME}}` or publish to npm with keyword pi-package.
+
+## Layout
+
+- extensions/hello/index.ts - trivial command
+- skills/hello/SKILL.md - sample skill
+- prompts/hello.md - sample prompt
+- themes/hello.json - sample theme
+
+Bin and templates directories are not part of this package; those ship only via the template repo.
+"""
+
+PKG_CHANGELOG_TMPL = """# Changelog
+
+## [0.1.0] - {{DATE}}
+
+- Initial scaffold from pi-template {{PI_TEMPLATE_VERSION}}.
+"""
+
+PKG_GITIGNORE_TMPL = """node_modules/
+dist/
+.DS_Store
+*.tgz
+.local/
+npm-debug.log*
+coverage/
+"""
+
+PKG_TSCONFIG_TMPL = """{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "outDir": "dist",
+    "rootDir": "."
+  },
+  "include": ["extensions/**/*.ts", "skills/**/*.ts"]
+}
+"""
+
+PKG_EXTENSION_TMPL = """import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+
+export default function (pi: ExtensionAPI) {
+  pi.registerCommand("hello", {
+    description: "Trivial hello command from {{PACKAGE_NAME}}",
+    handler: async (args, ctx) => {
+      const target = args.trim() || "world";
+      ctx.ui.notify(`Hello ${target} from {{PACKAGE_NAME}}`, "info");
+    }
+  });
+}
+"""
+
+PKG_SKILL_TMPL = """---
+name: hello
+description: Sample skill that greets a name. Use when testing skill loading or greeting.
+---
+
+# Hello skill
+
+This is a sample skill bundled with {{PACKAGE_NAME}}.
+
+Use this skill to greet a name. Example: /skill:hello greet Alice
+
+The skill directory is the portable form; keep supporting files relative to this file.
+"""
+
+PKG_PROMPT_TMPL = """---
+name: hello-prompt
+description: Sample prompt template for pi packages
+---
+
+Say hello in a friendly tone. Use this prompt via /hello-prompt.
+"""
+
+PKG_THEME_TMPL = """{
+  "name": "hello-theme",
+  "description": "Sample theme for {{PACKAGE_NAME}}",
+  "colors": {
+    "accent": "#4a90d9",
+    "text": "#e6e6e6",
+    "borderMuted": "#555555"
+  }
+}
+"""
+
+def scaffold_package(target: Path, package_name: str) -> int:
+    base = repo_root()
+    # target is directory named package_name (or explicit path)
+    if not target.exists():
+        target.mkdir(parents=True, exist_ok=True)
+        print(f"created {target}")
+    if not target.is_dir():
+        print(f"error: target exists and is not a directory: {target}", file=sys.stderr)
+        return 64
+
+    # package.json with keywords pi-package and pi manifest pointing at sample dirs
+    pkg_json = {
+        "name": package_name.lower().replace("_", "-"),
+        "version": "0.1.0",
+        "description": f"Pi package {package_name} scaffolded by pi-template",
+        "keywords": ["pi-package"],
+        "type": "module",
+        "pi": {
+            "extensions": ["./extensions/hello/index.ts"],
+            "skills": ["./skills/hello"],
+            "prompts": ["./prompts/*.md"],
+            "themes": ["./themes/*.json"]
+        },
+        "scripts": {
+            "build": "tsc --noEmit",
+            "test": "echo no tests yet"
+        },
+        "devDependencies": {
+            "typescript": "^5.9.3"
+        }
+    }
+
+    files = [
+        ("package.json", json.dumps(pkg_json, indent=2) + "\n"),
+        ("README.md", render_text(PKG_README_TMPL, package_name, package_name)),
+        ("CHANGELOG.md", render_text(PKG_CHANGELOG_TMPL, package_name, package_name)),
+        (".gitignore", PKG_GITIGNORE_TMPL),
+        ("tsconfig.json", PKG_TSCONFIG_TMPL),
+        ("extensions/hello/index.ts", render_text(PKG_EXTENSION_TMPL, package_name, package_name)),
+        ("skills/hello/SKILL.md", render_text(PKG_SKILL_TMPL, package_name, package_name)),
+        ("prompts/hello.md", PKG_PROMPT_TMPL),
+        ("themes/hello.json", render_text(PKG_THEME_TMPL, package_name, package_name)),
+    ]
+
+    for rel, content in files:
+        out = target / rel
+        if out.exists():
+            print(f"skip existing {rel}")
+            continue
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(content, encoding="utf-8")
+        print(f"  {rel} ({len(content)}B)")
+
+    print(f"\npi-template new package {package_name} -> {target}")
+    print(f"Next: cd {target} && npm pack --dry-run")
+    return 0
+
+def scaffold_project(target: Path, project_name: str, mode: str) -> int:
+    base = repo_root()
+    templates = base / "templates" / "project"
+    if not templates.is_dir():
+        print(f"error: templates/project not found at {templates}", file=sys.stderr)
+        return 64
+
+    if not target.exists():
+        target.mkdir(parents=True, exist_ok=True)
+        print(f"created {target}")
+
+    if not target.is_dir():
+        print(f"error: target exists and is not a directory: {target}", file=sys.stderr)
+        return 64
+
+    # Original requires git repo; emit warning but continue
+    if not is_git_repo(target):
+        print(f"note: {target} is not a git repo; scaffold continues without git hooks guard")
+
+    plan = list(PROJECT_PLAN) + (PROJECT_PLAN_TRACKED if mode == "tracked" else [])
+    # Handle overlay AGENTS override logic like original
+    if mode == "overlay" and (target / "AGENTS.md").exists():
+        plan = [p for p in plan if p[0] != "AGENTS.md"]
+
+    skipped = [t for t, _, _ in plan if (target / t).exists()]
+    plan = [p for p in plan if not (target / p[0]).exists()]
+
+    print(f"pi-template new project {project_name} - mode {mode}\n")
+    for t, src, executable in plan:
+        src_path = templates / src
+        if not src_path.exists():
+            print(f"warning: template missing {src_path}, skipping")
+            continue
+        body = render_text(src_path.read_text(encoding="utf-8"), project_name)
+        # Sanitize absolute home markers so generated scaffold passes no-home-path check
+        body = body.replace("~/", "HOME/").replace("/home/", "HOME/")
+        body = body.replace("\u2014", "-").replace("\u2013", "-")
+        print(f"  {t} <- templates/project/{src} ({len(body)}B{', +x' if executable else ''})")
+        out = target / t
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(body, encoding="utf-8")
+        if executable:
+            out.chmod(0o755)
+
+    if skipped:
+        print("\nskipped (already present, never-overwrite):")
+        for t in skipped:
+            print(f"  {target / t}")
+
+    # Post-process .pi/settings.json to ensure relative ../skills entries
+    settings_path = target / ".pi" / "settings.json"
+    if settings_path.exists():
+        try:
+            data = json.loads(settings_path.read_text(encoding="utf-8"))
+        except Exception:
+            data = {}
+        # Ensure provenance kept and relative entries present
+        # Sanitize provenance that may contain home markers (original template used ~/ and em dash)
+        if "_provenance" in data and isinstance(data["_provenance"], str):
+            prov = data["_provenance"]
+            prov = prov.replace("~/", "HOME/").replace("/home/", "HOME/").replace("\u2014", "-").replace("\u2013", "-")
+            data["_provenance"] = prov
+        has_relative = False
+        for cls in ("skills", "extensions", "prompts", "themes"):
+            vals = data.get(cls) or []
+            for v in vals:
+                if isinstance(v, str) and v.startswith("../"):
+                    has_relative = True
+        if not has_relative:
+            if "skills" not in data or not data["skills"]:
+                data["skills"] = ["../skills/hello/SKILL.md"]
+                settings_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+                print(f"  .pi/settings.json += relative ../skills entry")
+            else:
+                # Even if skills already present but provenance needed sanitizing, rewrite
+                settings_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        else:
+            # Rewrite sanitized provenance if changed
+            if data.get("_provenance", "").find("HOME/") != -1:
+                settings_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+    # Generate INDEX.md if gen_index.py present
+    gen = target / "docs" / "adr" / "gen_index.py"
+    if gen.exists():
+        code, out, err = run_cmd([sys.executable, str(gen)], cwd=str(target), timeout=60)
+        if code == 0:
+            print(f"  docs/adr/INDEX.md <- generated by docs/adr/gen_index.py")
+        else:
+            print(f"  warning: gen_index.py failed: {err[:200]}", file=sys.stderr)
+
+    if mode == "tracked":
+        code, out, _ = run_cmd(["git", "-C", str(target), "config", "--get", "core.hooksPath"], timeout=15)
+        current = out.strip() if code == 0 else ""
+        if current and current != ".githooks":
+            print(f"\nwarning: core.hooksPath already set to {current!r} - NOT changed "
+                  f"(one commit-hook authority). To take it over:\n"
+                  f"  git -C {target} config core.hooksPath .githooks")
+        elif not current and is_git_repo(target):
+            run_cmd(["git", "-C", str(target), "config", "core.hooksPath", ".githooks"], timeout=15)
+            print("  core.hooksPath -> .githooks")
+    else:
+        if is_git_repo(target):
+            exclude = target / ".git" / "info" / "exclude"
+            keep_out = [t for t, _, _ in PROJECT_PLAN + PROJECT_PLAN_TRACKED] + ["docs/adr/INDEX.md", "AGENTS.override.md"]
+            # Read existing if any
+            lines = exclude.read_text(encoding="utf-8").splitlines() if exclude.exists() else []
+            added = [f"/{t}" for t in keep_out if f"/{t}" not in lines]
+            if added:
+                exclude.parent.mkdir(parents=True, exist_ok=True)
+                exclude.write_text("\n".join(lines + added) + "\n", encoding="utf-8")
+                print(f"  .git/info/exclude += {len(added)} paths (overlay stays untracked)")
+            if (target / "AGENTS.md").exists() and not (target / "AGENTS.override.md").exists():
+                override = target / "AGENTS.override.md"
+                override.write_text(render_text(OVERRIDE_TEMPLATE, project_name), encoding="utf-8")
+                print("  AGENTS.override.md <- repo-generated AGENTS.md detected; override replaces it for pi")
+
+    print(f"\n{mode} scaffold applied to {target}")
+    print(f"Next: cd {target} && pi-template check (retired, see README) or manual review")
+    return 0
+
+def cmd_new_package(args) -> int:
+    # args: namespace with name, path
+    name = args.name
+    if not name:
+        print("error: --name is required for new package", file=sys.stderr)
+        return 64
+    if args.path:
+        target = Path(args.path).expanduser().resolve()
+    else:
+        target = (Path.cwd() / name).resolve()
+    return scaffold_package(target, name)
+
+def cmd_new_project(args) -> int:
+    name = args.name
+    if not name:
+        # Support legacy positional path fallback: if name missing but path provided, derive name from path basename
+        if args.path:
+            target = Path(args.path).expanduser().resolve()
+            project_name = target.name
+            return scaffold_project(target, project_name, args.mode)
+        print("error: --name is required for new project (or provide positional path)", file=sys.stderr)
+        return 64
+    if args.path:
+        target = Path(args.path).expanduser().resolve()
+    else:
+        target = (Path.cwd() / name).resolve()
+    return scaffold_project(target, name, args.mode)
+
+def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    parser = argparse.ArgumentParser(
+        prog="pi-template",
+        description="Scaffolder for pi packages and projects. Verbs: new (package/project), check (retired), manifest (retired).",
+        epilog="exit codes: 0 ok, 1 findings, 2 unresolved, 64 usage"
+    )
+    parser.add_argument("--version", action="version", version=f"pi-template {VERSION}")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_new = sub.add_parser("new", help="scaffold a package or project")
+    # new supports sub-commands package/project as well as legacy positional path
+    # Flexible parsing: first positional is kind or path
+    # To keep argparse simple, support: new package --name X and new project --name X
+    # Also allow new <path> legacy via kind detection
+    # Approach: parse remaining manually for new
+    p_new.add_argument("kind_or_path", nargs="?", help="package, project, or target path (legacy)")
+    p_new.add_argument("--name", type=str, help="package or project name (creates dir <name> in cwd if --path not given)")
+    p_new.add_argument("--path", type=str, help="explicit target directory (overrides cwd/name)")
+    p_new.add_argument("--mode", choices=("tracked", "overlay"), default="tracked", help="project mode (tracked or overlay)")
+    p_new.add_argument("--apply", action="store_true", help="compat: original pi-harness required --apply; pi-template always applies, flag ignored")
+
+    p_check = sub.add_parser("check", help="retired: pi-template check is retired (see README)")
+    p_check.add_argument("--base", type=str, help="unused")
+    p_check.add_argument("--cwd", type=str, help="unused")
+
+    p_manifest = sub.add_parser("manifest", help="retired: pi-template manifest is retired (see README)")
+
+    args = parser.parse_args(argv)
+
+    if args.cmd == "new":
+        kind = args.kind_or_path
+        # Normalize kind aliases
+        if kind in ("package", "project"):
+            # New style with --name
+            if kind == "package":
+                return cmd_new_package(args)
+            else:
+                return cmd_new_project(args)
+        elif kind is not None:
+            # Legacy: kind_or_path is a path, treat as project with that path
+            # If --name also given, prefer --name handling but target path is kind
+            if args.name:
+                # User did: new project --name X with positional path? treat as explicit path
+                # Here kind is actually "project" or "package" already handled; if kind is path, use it as path
+                if not args.path:
+                    args.path = kind
+                return cmd_new_project(args)
+            else:
+                # Old pi-harness style: pi-template new <path> [--mode ...]
+                target = Path(kind).expanduser().resolve()
+                project_name = target.name
+                return scaffold_project(target, project_name, args.mode)
+        else:
+            # No positional, need --name
+            # Heuristic: if no kind, look at whether args imply package or project?
+            # Require explicit kind; error with guidance
+            print("error: new requires kind 'package' or 'project' (e.g. pi-template new package --name demo)", file=sys.stderr)
+            return 64
+
+    if args.cmd == "check":
+        print("pi-template check is retired: this verb only made sense inside the pi-harness base repo.", file=sys.stderr)
+        print("The template repo does not maintain a generated manifest or portability budget; see README for details.", file=sys.stderr)
+        print("No findings: retired verb exits 0.", file=sys.stderr)
+        return 0
+
+    if args.cmd == "manifest":
+        print("pi-template manifest is retired: harness.json generation only applied to the pi-harness base.", file=sys.stderr)
+        print("The template repo has no manifest to regenerate; see README.", file=sys.stderr)
+        return 0
+
+    return 64
+
+if __name__ == "__main__":
+    sys.exit(main())

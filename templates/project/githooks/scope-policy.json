@@ -1,0 +1,9 @@
+{
+  "_provenance": "pi-harness scope-gate policy (data, not code). Edit for your project; the hook never changes.",
+  "shared_record_patterns": [
+    "docs/research/*",
+    "docs/notes/*",
+    "*.ledger.json"
+  ],
+  "note": "Files matching these patterns are multi-writer shared records; committing them requires GIT_SCOPE_CONFIRM=1 and GIT_SCOPE_CONFIRM_REASON (harness-discipline rule 2)."
+}

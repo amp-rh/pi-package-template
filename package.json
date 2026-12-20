@@ -1,5 +1,13 @@
 {
   "name": "@amp-rh/pi-package-template",
-  "version": "0.0.0",
-  "keywords": ["pi-package"]
+  "version": "0.1.0",
+  "description": "Template repo and scaffolder for pi packages and projects via bin/pi-template",
+  "keywords": ["pi-package"],
+  "type": "module",
+  "bin": {
+    "pi-template": "./bin/pi-template"
+  },
+  "scripts": {
+    "test": "echo no tests"
+  }
 }

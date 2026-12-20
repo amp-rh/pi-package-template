@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""pi-harness scope gate (prepare-commit-msg) - rule 2 enforced.
+
+Blocks a commit whose staged set touches shared mutable records unless the
+committer attests with GIT_SCOPE_CONFIRM=1 and GIT_SCOPE_CONFIRM_REASON
+(one line, recorded as a Scope-Gate: trailer). Policy is data
+(scope-policy.json next to this file) - never edit this script to change what
+is protected. Inspired by a multi-session workspace's scope-gate practice
+(rules 160-162 pattern; one commit-hook authority).
+"""
+
+import fnmatch
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+POLICY = Path(__file__).resolve().parent / "scope-policy.json"
+
+
+def staged_files() -> list:
+    proc = subprocess.run(["git", "diff", "--cached", "--name-only"],
+                          capture_output=True, text=True, timeout=30)
+    return [line for line in proc.stdout.splitlines() if line.strip()]
+
+
+def main() -> int:
+    try:
+        policy = json.loads(POLICY.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"scope gate: cannot read policy {POLICY}: {exc}", file=sys.stderr)
+        return 1
+    patterns = policy.get("shared_record_patterns") or []
+    staged = staged_files()
+    hits = [f for f in staged if any(fnmatch.fnmatch(f, pat) for pat in patterns)]
+    if not hits:
+        return 0
+
+    confirmed = os.environ.get("GIT_SCOPE_CONFIRM") == "1"
+    reason = os.environ.get("GIT_SCOPE_CONFIRM_REASON", "").strip()
+    if not (confirmed and reason):
+        print("staged changes touching shared mutable records:", file=sys.stderr)
+        for f in hits:
+            print(f"  {f}", file=sys.stderr)
+        print(
+            "scope gate BLOCKED (rule 2): re-run `git diff --cached` and confirm every hunk\n"
+            "belongs to this session, then re-commit with GIT_SCOPE_CONFIRM=1 and\n"
+            "GIT_SCOPE_CONFIRM_REASON='<one line, rule-161-style attestation>'.",
+            file=sys.stderr,
+        )
+        return 1
+
+    msg_file = sys.argv[1] if len(sys.argv) > 1 else None
+    if msg_file:
+        try:
+            text = Path(msg_file).read_text(encoding="utf-8")
+            if "Scope-Gate:" not in text:
+                trailer = f"Scope-Gate: confirmed ({re.sub(r'[\\n\\r]', ' ', reason)[:200]})\n"
+                body, sep, rest = text.partition("\n\n")
+                Path(msg_file).write_text(
+                    f"{body}{sep}{trailer}{rest}" if sep else f"{text}\n\n{trailer}",
+                    encoding="utf-8")
+        except OSError:
+            pass
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

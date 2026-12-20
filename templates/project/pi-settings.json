@@ -1,0 +1,3 @@
+{
+  "_provenance": "pi-harness scaffold v{{PI_HARNESS_VERSION}} - project-local pi settings. Entries are relative to this .pi/ directory (e.g. ../skills/<name>/SKILL.md); never ~/ or absolute project paths (they break other clones and worktrees). pi reads this file only when the project is trusted and only at this exact cwd. Delete this key before committing if you add real entries; pi ignores unknown keys."
+}

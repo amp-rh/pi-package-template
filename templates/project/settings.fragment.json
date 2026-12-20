@@ -1,0 +1,24 @@
+{
+  "_provenance": "pi-harness machine intent record (v0.1). YOURS to edit. Recipe step 0 copies this template and substitutes <base> with your base location (the README documents the default). Merged into settings.json by lib/pi_harness/merge_fragment.py (README step 2): fragment entries first, then existing entries it does not speak about. Plain paths are includes; '-' masks auto-discovered resources; agents are filesystem-only (agent-dir symlinks, never settings lines). MACHINE-SPECIFIC LINES: add this machine's local-extension masks ('-extensions/<file>' for floaters you keep disabled, '+' lines for floaters you keep enabled) and any deliberately-omitted base includes (omission = disablement - the pi-harness MIGRATION §14 deltas table is the worked example). Keep the total near 30 lines.",
+  "extensions": [
+    "-extensions/sentinel.ts",
+    "<base>/extensions/plan-mode/index.ts",
+    "<base>/extensions/subagent/index.ts",
+    "<base>/extensions/pi-coord/index.ts"
+  ],
+  "skills": [
+    "<base>/skills/harness-discipline/SKILL.md",
+    "<base>/skills/offload-handoff/SKILL.md",
+    "<base>/skills/team/SKILL.md",
+    "<base>/skills/session-closeout/SKILL.md",
+    "<base>/skills/workspace-compaction/SKILL.md",
+    "<base>/skills/slack-notes/SKILL.md",
+    "<base>/skills/adversarial-team-plan/SKILL.md",
+    "<base>/skills/resource-refinement/SKILL.md",
+    "<base>/skills/pr-drift-reconcile/SKILL.md"
+  ],
+  "prompts": [
+    "<base>/prompts/scout-and-plan.md"
+  ],
+  "themes": []
+}
