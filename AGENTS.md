@@ -5,7 +5,7 @@ packages, templates, and workspaces built on the pi coding agent harness
 (earendil-works/pi), maintained under the amp-rh account, with no
 affiliation with upstream pi. This member distributes the family: it
 scaffolds pi packages and projects (`bin/pi-template`), carries the agent
-roster (`templates/agents/`, 17 definitions), and holds the family docs.
+roster (`templates/agents/`, 19 definitions), and holds the family docs.
 
 ## When asked to install the family packages
 

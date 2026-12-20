@@ -60,7 +60,7 @@ Mode option: `--mode tracked` (default) or `--mode overlay`.
 
 ## Agent install
 
-This repo carries 17 agent definitions under `templates/agents/` copied from the pi-harness base.
+This repo carries 19 agent definitions under `templates/agents/` copied from the pi-harness base.
 
 User scope (global) install via symlink:
 
@@ -104,7 +104,7 @@ See `docs/adr/` and `AGENTS.md` in scaffolded projects for project checks.
 
 - `bin/pi-template` - Python CLI, stdlib only, runs from anywhere
 - `templates/project/` - 8 items copied from pi-harness templates (AGENTS.md, docs-adr, docs-research, githooks, pi-settings.json, settings.fragment.json, tooling-python, user-AGENTS-block.md)
-- `templates/agents/` - 17 agent definitions
+- `templates/agents/` - 19 agent definitions
 
 ## Docs
 

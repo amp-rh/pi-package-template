@@ -56,7 +56,7 @@ harness, list the options in chat), each with its default listed first:
 
 1. Package selection (multi): the probed-available packages only.
 2. Install scope: user scope (default) or project-local (`-l`).
-3. Agent roster (multi): the 17 template agents in `templates/agents/`;
+3. Agent roster (multi): the 19 template agents in `templates/agents/`;
    default all; user-scope symlinks or project-local copies.
 4. Convention adoption: none, observe (advise mode), or enforce; 001
    (wholesale git mutation fence) and 005 (mandatory session closeout) are
