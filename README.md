@@ -106,6 +106,10 @@ See `docs/adr/` and `AGENTS.md` in scaffolded projects for project checks.
 - `templates/project/` - 8 items copied from pi-harness templates (AGENTS.md, docs-adr, docs-research, githooks, pi-settings.json, settings.fragment.json, tooling-python, user-AGENTS-block.md)
 - `templates/agents/` - 17 agent definitions
 
+## Docs
+
+- [Fresh-machine pi package install walkthrough](docs/runbooks/pi-package-fresh-install.md) - reproduce a healthy install from a clean directory, prerequisites, clone, scaffold, install, verify, offline flag, and maintainer version-bump protocol.
+
 ## Version
 
 Current version: 0.1.0
