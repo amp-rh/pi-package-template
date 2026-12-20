@@ -66,4 +66,8 @@ repo needs its own consumers, cadence, or trust boundary.
 
 Use the offload-issue skill or the /offload-issue slash command from any
 session. It classifies against this guide, files the issue with one gh
-call, and returns to the calling session's work in progress.
+call, and returns to the calling session's work in progress. To harvest
+candidates from the current session and workspace first, use the
+propose-promotion skill (or /propose-promotion); it assesses candidates
+against the rules above, dedupes against open issues, and files each via
+offload-issue.

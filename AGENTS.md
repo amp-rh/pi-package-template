@@ -30,6 +30,8 @@ source; no skill mirrors it.
   catalog table and this guide change together in the same change.
 - Bugs and feature requests for any amp-rh repo are offloaded per that
   skill (or the /offload-issue slash command) without interrupting work in
-  progress.
+  progress. The propose-promotion skill (same package, or
+  /propose-promotion) harvests promotion candidates from the current
+  session and workspace and files them through the same routing.
 - Prose rules for anything published from this repo: no em or en dashes, no
   "we" unless naming two or more people, shortest sound form.
