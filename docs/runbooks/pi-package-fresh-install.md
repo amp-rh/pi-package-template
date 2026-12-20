@@ -236,7 +236,7 @@ Following only this document from a clean directory reaches the installed, healt
 
 ## Step 5: Agent roster installation (the one documented manual step)
 
-The template repo carries 19 agent definitions under `templates/agents/`, copied from the pi-harness base. Pi discovers agents from user and project locations. A broken symlink is dropped silently, so keep the link target valid.
+The template repo carries 19 agent definitions under `templates/agents/`, assembled from the pi-harness base set and the review-loop pair. Pi discovers agents from user and project locations. A broken symlink is dropped silently, so keep the link target valid.
 
 User scope (global) install via symlink, one agent at a time:
 

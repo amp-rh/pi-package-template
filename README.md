@@ -60,7 +60,7 @@ Mode option: `--mode tracked` (default) or `--mode overlay`.
 
 ## Agent install
 
-This repo carries 19 agent definitions under `templates/agents/` copied from the pi-harness base.
+This repo carries 19 agent definitions under `templates/agents/` assembled from the pi-harness base set and the review-loop pair.
 
 User scope (global) install via symlink:
 
