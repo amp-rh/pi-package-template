@@ -92,6 +92,36 @@ propose-promotion skill (or /propose-promotion); it assesses candidates
 against the rules above, dedupes against open issues, and files each via
 offload-issue.
 
+## Promote, retire, or keep local
+
+Every harvested candidate gets exactly one of four dispositions, assessed
+on four dimensions:
+
+1. **Audience**: who else benefits, on which machines? Any Pi project
+   (generic), family machines only, or this repo alone.
+2. **Coverage**: does a family package already ship it fully (retire the
+   local copy), partially (merge the delta into the package version), or
+   not at all (promote)?
+3. **Cost**: promotion adds tests, manifest entries, docs, and release
+cadence to the package. Is the maintenance burden bounded and owned?
+4. **Coupling and provenance**: how entangled is the artifact with
+   repo-specific machinery (gates, local paths, sibling scripts), and is
+   its origin authored here or external (external origin needs attribution
+   and a sync discipline toward the upstream tool)?
+
+Dispositions:
+
+- **Promote**: broad audience, no package coverage, bounded cost, clean
+  provenance. Land in the narrowest family package, then remove the local
+  copy per the residual rule.
+- **Merge**: a package partially covers it. Fold the delta into the
+  package version, then remove the local copy.
+- **Keep local**: single-repo value or heavy coupling. Stays; the next
+  harvest revisits.
+- **Retire**: no remaining audience, or the package fully covers it.
+  Delete the local copy and record the retirement in the landing change;
+  no issue is needed when package coverage is the cause.
+
 ## When a promotion lands
 
 Promotion does not end at the issue. When a promoted artifact ships in a
