@@ -91,3 +91,14 @@ candidates from the current session and workspace first, use the
 propose-promotion skill (or /propose-promotion); it assesses candidates
 against the rules above, dedupes against open issues, and files each via
 offload-issue.
+
+## When a promotion lands
+
+Promotion does not end at the issue. When a promoted artifact ships in a
+family package release, the origin workspace's local copy is removed in
+the same landing change: delete the repo-local extension, skill, or
+script; update any settings that pointed at it; and reconcile so the
+package becomes the only source. A local copy left behind becomes a
+shadow duplicate of the shipped artifact. The rollback exception applies:
+`~/agents/pi-harness` stays as the rollback source until the rollback
+window closes by explicit decision.
