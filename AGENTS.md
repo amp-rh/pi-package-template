@@ -1,10 +1,13 @@
 # AGENTS.md - pi-package-template
 
-This repo distributes the amp-rh pi workspace: it scaffolds pi packages and
-projects (`bin/pi-template`), carries the agent roster
-(`templates/agents/`, 17 definitions), and holds the install documentation.
+This repo is a member of the amp-rh pi family: a personal collection of
+packages, templates, and workspaces built on the pi coding agent harness
+(earendil-works/pi), maintained under the amp-rh account, with no
+affiliation with upstream pi. This member distributes the family: it
+scaffolds pi packages and projects (`bin/pi-template`), carries the agent
+roster (`templates/agents/`, 17 definitions), and holds the family docs.
 
-## When asked to install the pi workspace
+## When asked to install the family packages
 
 Follow `docs/runbooks/agent-install-protocol.md`: probe what is available on
 this machine (prerequisites, current installs, per-package access), then
@@ -24,11 +27,12 @@ source; no skill mirrors it.
   agent protocol, single-sourced here (the pi-conventions skill mirror was
   removed at that package's 0.70.0).
 - `docs/repo-placement-guide.md` is the canonical placement guide: where a
-  bug or feature request goes, and when to propose a new repo instead of
-  using an existing one. The offload-issue skill (ships in the private
+  bug or feature request goes, when to propose a new repo instead of using
+  an existing one, and the family definition (membership, positioning,
+  derived terms). The offload-issue skill (ships in the private
   git:github.com/amp-rh/pi-opp-interop package) applies it mechanically; its
   catalog table and this guide change together in the same change.
-- Bugs and feature requests for any amp-rh repo are offloaded per that
+- Bugs and feature requests for any family repo are offloaded per that
   skill (or the /offload-issue slash command) without interrupting work in
   progress. The propose-promotion skill (same package, or
   /propose-promotion) harvests promotion candidates from the current

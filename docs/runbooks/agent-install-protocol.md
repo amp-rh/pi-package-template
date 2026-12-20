@@ -1,14 +1,16 @@
-# Agent install protocol for the amp-rh pi workspace
+# Agent install protocol for the amp-rh pi family
 
-Purpose: let an agent install this workspace on any machine, either by
-presenting a questionnaire of what to install or by applying recorded sane
-defaults when the user skips the questions. Canonical copy of this protocol;
-the `install-workspace` skill in `amp-rh/pi-conventions` mirrors it. Keep
-both copies in sync in the same change. Verified against pi 1.10.0 on
-2026-12-20.
+Purpose: let an agent install the amp-rh pi family packages on any
+machine, either by presenting a questionnaire of what to install or by
+applying recorded sane defaults when the user skips the questions. The
+family is a personal collection built on the pi coding agent harness, not
+official pi extensions; canonical definition in
+[repo-placement-guide.md](repo-placement-guide.md). Canonical copy of this
+protocol. Verified against pi 1.10.0 on 2026-12-20.
 
-Trigger phrases: "install my pi workspace", "set up my pi tools",
-"fresh-machine install", "add the OPP package to this machine".
+Trigger phrases: "install the amp-rh pi family", "install my amp-rh pi
+packages", "fresh-machine install", "add the OPP package to this
+machine".
 
 ## Inventory
 
@@ -107,4 +109,4 @@ This document is the single source of the install protocol. An
 install-workspace skill mirrored it in pi-conventions 0.69.0 and was
 removed at 0.70.0; the mirror is not maintained. Machines that already
 carry the git:github.com/amp-rh/pi-conventions package read this document
-directly when asked to install the workspace.
+directly when asked to install the family packages.

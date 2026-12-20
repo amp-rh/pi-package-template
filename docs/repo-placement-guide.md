@@ -1,19 +1,38 @@
-# Repo placement guide for the amp-rh workspace
+# Repo placement guide for the amp-rh pi family
 
 Purpose: answer two questions for humans and agents working in the amp-rh
-workspace. Where does a bug or feature request go, and when does work
+pi family. Where does a bug or feature request go, and when does work
 belong in an existing repo versus a proposal to create a new one. The
 offload-issue skill (ships in the private git:github.com/amp-rh/pi-opp-interop
 package) applies these rules mechanically; this document is the canonical
 source with full rationale. When the catalog changes, this document and the
 skill's catalog table change together in the same change.
 
+## What the family is
+
+The amp-rh pi family is a personal collection: packages, templates, and
+workspaces built on the pi coding agent harness (earendil-works/pi) and
+maintained under the amp-rh account. Family members are not official pi
+extensions and have no affiliation with upstream pi.
+
+Membership is defined by the name, with no list to maintain: a repo is a
+family member when it lives under the amp-rh account and is named
+`pi-<domain>`. Derived terms:
+
+- **family packages**: the installable members (pi-conventions,
+  pi-opp-interop, pi-durable-bridge), the thing `pi install` delivers.
+- **family repos**: all members, including pi-package-template and
+  pi-workspace.
+
+The word **workspace** refers only to the pi-workspace repo, never to the
+collection. Documentation never calls the family "shared tooling".
+
 ## Catalog
 
 | Repo | Kind | Scope |
 | --- | --- | --- |
 | amp-rh/pi-conventions | public package | Generic Pi conventions: extensions, skills, prompts, and numbered conventions for any Pi project. Anything not specific to OPP or Red Hat. |
-| amp-rh/pi-opp-interop | private package | OPP and Red Hat specific extensions and skills, plus amp-rh workspace administration tooling (offload-issue). |
+| amp-rh/pi-opp-interop | private package | OPP and Red Hat specific extensions and skills, plus family administration tooling (offload-issue, propose-promotion). |
 | amp-rh/pi-package-template | public repo (not a package) | Scaffolder for packages and projects, the 17-agent roster, install and protocol docs, and the venue for new-repo proposals. |
 | amp-rh/pi-durable-bridge | private package | Durable agent bridge. Independent lifecycle on purpose. |
 | amp-rh/pi-workspace | private repo | Pi source workspace: main mirrors upstream pi, local branch carries the conventions layer. |
@@ -53,11 +72,12 @@ amp-rh/pi was a stale fork and was deleted. Neither is ever routed to.
 
 ## Rationale
 
-The generic package stays generic because it is public: amp-rh-specific
-content in it would leak private structure and burden unrelated consumers.
-The private package carries workspace-specific tooling because its install
+The generic package stays generic because it is public: family-specific
+content in it would leak private structure and burden unrelated consumers,
+and the public package must never read as an official pi extension. The
+private package carries family-specific tooling because its install
 base is exactly the machines that need it. The template repo is the docs
-home because every machine that installs the workspace can read it, and it
+home because every machine that installs the family can read it, and it
 never ships as a package, so it can hold guidance without versioning
 constraints. One skill or one extension never justifies a new repo; a new
 repo needs its own consumers, cadence, or trust boundary.

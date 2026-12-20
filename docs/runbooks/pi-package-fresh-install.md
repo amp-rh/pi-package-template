@@ -9,7 +9,7 @@ Install and verify these versions before starting:
 - pi >= 1.10.0: check with `pi --version`. Expected output is `1.10.0` or later. Install or update pi per the pi release instructions if the version is older.
 - node >= 22.19.0: check with `node --version`. This walkthrough used `v22.23.2`. The packages declare `engines.node >=22.19.0` in their `package.json`.
 - git: check with `git --version`. Required for cloning the template repo and for `pi install git:...` sources.
-- GitHub credentials for private package: `git:github.com/amp-rh/pi-opp-interop` is PRIVATE at `v0.2.0`. Cloning it requires a GitHub account with access to the `amp-rh` organization and credential helper configured (HTTPS token or SSH key). The public package `git:github.com/amp-rh/pi-conventions` at `v0.68.0` requires no special credentials. If the private clone fails with authentication error, see the credential fallback note below and continue with the public package alone, flagging the gap.
+- GitHub credentials for private package: `git:github.com/amp-rh/pi-opp-interop` is PRIVATE at `v0.2.0`. Cloning it requires a GitHub account with access to the `amp-rh` account and a credential helper configured (HTTPS token or SSH key). The public package `git:github.com/amp-rh/pi-conventions` at `v0.68.0` requires no special credentials. If the private clone fails with authentication error, see the credential fallback note below and continue with the public package alone, flagging the gap.
 
 Optional but recommended:
 
