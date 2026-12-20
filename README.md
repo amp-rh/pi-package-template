@@ -108,6 +108,7 @@ See `docs/adr/` and `AGENTS.md` in scaffolded projects for project checks.
 
 ## Docs
 
+- [Repo placement guide](docs/repo-placement-guide.md) - where a bug or feature request goes across the amp-rh repos, and when to propose a new repo instead of using an existing one. Applied mechanically by the offload-issue skill in the pi-opp-interop package.
 - [Agent install protocol](docs/runbooks/agent-install-protocol.md) - the canonical agent-driven install flow: probe availability, questionnaire or sane defaults, execute, verify. Entry point when an agent is asked to install the pi workspace.
 - [Fresh-machine pi package install walkthrough](docs/runbooks/pi-package-fresh-install.md) - reproduce a healthy install from a clean directory, prerequisites, clone, scaffold, install, verify, offline flag, and maintainer version-bump protocol.
 

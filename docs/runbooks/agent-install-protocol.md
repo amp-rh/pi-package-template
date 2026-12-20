@@ -103,8 +103,8 @@ harness, list the options in chat), each with its default listed first:
 
 ## Keep-in-sync contract
 
-This document is the canonical protocol. The `install-workspace` skill in
-the `git:github.com/amp-rh/pi-conventions` package mirrors phases 1 through
-4 verbatim so the skill stays self-contained on machines that have the
-package installed. Any protocol change edits both copies in the same
-change; the skill carries the same note pointing back here.
+This document is the single source of the install protocol. An
+install-workspace skill mirrored it in pi-conventions 0.69.0 and was
+removed at 0.70.0; the mirror is not maintained. Machines that already
+carry the git:github.com/amp-rh/pi-conventions package read this document
+directly when asked to install the workspace.
