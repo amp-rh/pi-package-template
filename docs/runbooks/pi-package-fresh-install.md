@@ -397,6 +397,8 @@ A new contributor can reproduce the healthy state by executing steps 1 through 4
 
 ## References
 
+- Agent-driven install flow (questionnaire or sane defaults): [agent-install-protocol.md](agent-install-protocol.md), the canonical protocol; this walkthrough is the mechanics reference behind it.
+
 - pi help: `pi --help`, `pi --version`, `pi list --help`, `pi install --help`, `pi update --help`
 - Offline flag citation: `pi --help` line `--offline  Disable startup network operations (same as PI_OFFLINE=1)` and environment `PI_OFFLINE=1`
 - Package manager anchor: `~/.pi/agent/install/releases/1.10.0/node_modules/@earendil-works/pi-coding-agent/dist/core/package-manager.js`, functions `getGitDependencyInstallArgs` and `installGit`
